@@ -1,7 +1,10 @@
 from concurrent.futures import ThreadPoolExecutor
 
-from app.reservations.models import Reservation
 from sqlalchemy import select
+
+from app.reservations.models import Reservation
+
+
 def _create_room_and_slot(client, room_name: str, start_time: str) -> tuple[int, int]:
     """Test üçün otaq və vaxt slotu yaradır, (room_id, slot_id) qaytarır."""
     room_resp = client.post("/rooms", json={"name": room_name, "capacity": 20})
