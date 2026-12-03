@@ -32,5 +32,8 @@ C4Container
 
     Rel(api, db, "Məlumatı oxuyur və yazır", "SQL")
 
+    UpdateRelStyle(user, api, $offsetY="-40")
+    UpdateRelStyle(api, db, $offsetX="-55", $offsetY="-50")
+
 ```
 
