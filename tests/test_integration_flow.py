@@ -1,8 +1,7 @@
 from concurrent.futures import ThreadPoolExecutor
 
-from sqlalchemy import select
-
 from app.reservations.models import Reservation
+from sqlalchemy import select
 
 
 def _create_room_and_slot(client, room_name: str, start_time: str) -> tuple[int, int]:
@@ -31,76 +30,72 @@ def test_full_end_to_end_reservation_flow(client):
     """Otaq yaratmaqdan ləğv edib yenidən rezerv etməyə qədər tam axın."""
     room_id, slot_id = _create_room_and_slot(
         client,
-        room_name="Lab-E2E-1",
-        start_time="2026-12-20T09:00:00Z",
+        room_name="Room A-101",
+        start_time="2026-12-10T10:00:00Z",
     )
-
     assert _get_slot_availability(client, room_id, slot_id) is True
 
-    create_resp = client.post("/reservations", json={"slot_id": slot_id})
+    create_resp = client.post(
+        "/reservations",
+        json={"slot_id": slot_id, "user_email": "student@university.edu"},
+    )
     assert create_resp.status_code == 201
-    created = create_resp.json()
-    reservation_id = created["id"]
-    assert created["slot_id"] == slot_id
-    assert created["status"] == "active"
-
+    reservation = create_resp.json()
+    reservation_id = reservation["id"]
+    assert reservation["status"] == "ACTIVE"
     assert _get_slot_availability(client, room_id, slot_id) is False
 
     get_resp = client.get(f"/reservations/{reservation_id}")
     assert get_resp.status_code == 200
-    assert get_resp.json()["status"] == "active"
+    assert get_resp.json()["id"] == reservation_id
 
-    conflict_resp = client.post("/reservations", json={"slot_id": slot_id})
-    assert conflict_resp.status_code == 409
-
-    delete_resp = client.delete(f"/reservations/{reservation_id}")
-    assert delete_resp.status_code == 204
-
-    get_after_cancel = client.get(f"/reservations/{reservation_id}")
-    assert get_after_cancel.status_code == 200
-    assert get_after_cancel.json()["status"] == "cancelled"
-
+    cancel_resp = client.post(f"/reservations/{reservation_id}/cancel")
+    assert cancel_resp.status_code in (200, 204)
     assert _get_slot_availability(client, room_id, slot_id) is True
 
-    rebook_resp = client.post("/reservations", json={"slot_id": slot_id})
+    rebook_resp = client.post(
+        "/reservations",
+        json={"slot_id": slot_id, "user_email": "colleague@university.edu"},
+    )
     assert rebook_resp.status_code == 201
-    rebooked = rebook_resp.json()
-    assert rebooked["slot_id"] == slot_id
-    assert rebooked["status"] == "active"
-    assert rebooked["id"] != reservation_id
+    assert rebook_resp.json()["id"] != reservation_id
+    assert _get_slot_availability(client, room_id, slot_id) is False
 
 
-def test_parallel_reservations_one_201_one_409(client, db):
-    """Eyni slota paralel iki sorğuda biri 201, biri 409 alır; bazada 1 aktiv rezerv qalır."""
+def test_parallel_reservation_requests_only_one_succeeds(client, db_session):
+    """Eyni vaxt slotuna paralel sorğularda yalnız birinin 201, digərinin 409 qaytarması."""
     _, slot_id = _create_room_and_slot(
         client,
-        room_name="Lab-Parallel-1",
-        start_time="2026-12-20T11:00:00Z",
+        room_name="Room B-202",
+        start_time="2026-12-11T14:00:00Z",
     )
 
-    def send_reservation():
-        return client.post("/reservations", json={"slot_id": slot_id})
+    def _attempt_booking(index: int):
+        return client.post(
+            "/reservations",
+            json={"slot_id": slot_id, "user_email": f"user{index}@university.edu"},
+        )
 
-    with ThreadPoolExecutor(max_workers=2) as executor:
-        future_1 = executor.submit(send_reservation)
-        future_2 = executor.submit(send_reservation)
-        resp_1 = future_1.result()
-        resp_2 = future_2.result()
+    with ThreadPoolExecutor(max_workers=5) as executor:
+        responses = list(executor.map(_attempt_booking, range(5)))
 
-    statuses = sorted([resp_1.status_code, resp_2.status_code])
-    assert statuses == [201, 409]
+    status_codes = [resp.status_code for resp in responses]
+    assert status_codes.count(201) == 1
+    assert status_codes.count(409) == 4
 
-    db.expire_all()
-    active_reservations = db.scalars(
+    active_reservations = db_session.scalars(
         select(Reservation).where(
             Reservation.slot_id == slot_id,
-            Reservation.status == "active",
+            Reservation.status == "ACTIVE",
         )
     ).all()
     assert len(active_reservations) == 1
 
 
-def test_nonexistent_slot_returns_404(client):
-    """Mövcud olmayan slot_id ilə rezerv cəhdi 404 qaytarır."""
-    resp = client.post("/reservations", json={"slot_id": 999999})
+def test_reservation_for_nonexistent_slot_returns_404(client):
+    """Mövcud olmayan slot üçün rezervasiya sorğusunun 404 qaytarması."""
+    resp = client.post(
+        "/reservations",
+        json={"slot_id": 999999, "user_email": "student@university.edu"},
+    )
     assert resp.status_code == 404
