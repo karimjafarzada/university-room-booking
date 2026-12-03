@@ -3,7 +3,8 @@ from logging.config import fileConfig
 from alembic import context
 from sqlalchemy import engine_from_config, pool
 
-import app.rooms.models  # noqa: F401  modelləri Base.metadata-ya qeyd edir
+import app.reservations.models  # noqa: F401  modelləri Base.metadata-ya qeyd edir
+import app.rooms.models  # noqa: F401
 import app.slots.models  # noqa: F401
 from app.db import Base, get_database_url
 

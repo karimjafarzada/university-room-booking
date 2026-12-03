@@ -30,7 +30,7 @@ def migrated_db():
 def db(migrated_db):
     # Hər test təmiz cədvəllərlə başlayır.
     with engine.begin() as conn:
-        conn.execute(text("TRUNCATE slots, rooms RESTART IDENTITY CASCADE"))
+        conn.execute(text("TRUNCATE reservations, slots, rooms RESTART IDENTITY CASCADE"))
     session = SessionLocal()
     yield session
     session.close()
