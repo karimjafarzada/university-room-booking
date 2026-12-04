@@ -18,6 +18,12 @@ C4Context
 
     Rel(staff, booking, "Otaq və slot yaradır, siyahıya baxır", "HTTP/JSON")
     Rel(member, booking, "Slotlara baxır, rezerv edir, ləğv edir", "HTTP/JSON")
+
+    %% Hər sırada 2 element: iki istifadəçi yuxarıda, sistem onların altında.
+    UpdateLayoutConfig($c4ShapeInRow="2", $c4BoundaryInRow="1")
+    %% Ox etiketlərini bir-birindən və sistem qutusundan aralayırıq.
+    UpdateRelStyle(staff, booking, $offsetX="-150", $offsetY="-30")
+    UpdateRelStyle(member, booking, $offsetX="20", $offsetY="-30")
 ```
 
 ## Elementlər
