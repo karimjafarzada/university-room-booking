@@ -1,0 +1,15 @@
+from fastapi import FastAPI
+
+from app.reservations.router import router as reservations_router
+from app.rooms.router import router as rooms_router
+from app.slots.router import router as slots_router
+
+app = FastAPI(
+    title="University Room Booking",
+    description="Universitet otaq və laboratoriyaları üçün vaxt slotu və rezervasiya sistemi.",
+    version="0.1.0",
+)
+
+app.include_router(rooms_router)
+app.include_router(slots_router)
+app.include_router(reservations_router)
