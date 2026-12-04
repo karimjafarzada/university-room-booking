@@ -72,6 +72,32 @@ def test_same_moment_in_another_timezone_is_duplicate(client, room_id):
     assert response.status_code == 409
 
 
+def test_non_whole_hour_in_utc_returns_422(client, room_id):
+    # 09:00+04:00 = 05:00 UTC, 09:00+03:30 = 05:30 UTC: ikinci slot birincisi ilə üst-üstə düşərdi.
+    first = client.post(f"/rooms/{room_id}/slots", json={"start_time": "2026-12-10T09:00:00+04:00"})
+    assert first.status_code == 201
+
+    response = client.post(
+        f"/rooms/{room_id}/slots", json={"start_time": "2026-12-10T09:00:00+03:30"}
+    )
+
+    assert response.status_code == 422
+    assert len(client.get(f"/rooms/{room_id}/slots").json()) == 1
+
+
+def test_times_are_returned_in_utc(client, room_id):
+    response = client.post(
+        f"/rooms/{room_id}/slots", json={"start_time": "2026-12-10T09:00:00+04:00"}
+    )
+
+    assert response.status_code == 201
+    assert response.json()["start_time"] == "2026-12-10T05:00:00Z"
+    assert response.json()["end_time"] == "2026-12-10T06:00:00Z"
+    listed = client.get(f"/rooms/{room_id}/slots").json()[0]
+    assert listed["start_time"] == "2026-12-10T05:00:00Z"
+    assert listed["end_time"] == "2026-12-10T06:00:00Z"
+
+
 def test_same_start_time_in_different_rooms_is_allowed(client, room_id):
     other = client.post("/rooms", json={"name": "B-202", "type": "classroom"}).json()["id"]
     body = {"start_time": "2026-12-10T09:00:00Z"}
