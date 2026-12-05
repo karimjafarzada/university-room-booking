@@ -1,5 +1,9 @@
 from datetime import UTC, datetime
 
+import pytest
+from sqlalchemy import select
+
+from app.slots.models import Slot
 from app.slots.service import get_slot
 
 
@@ -49,6 +53,22 @@ def test_create_slot_with_invalid_time_returns_422(client, room_id):
     for start_time in ("not-a-date", "2026-12-10T09:30:00Z", "2026-12-10T09:00:00"):
         response = client.post(f"/rooms/{room_id}/slots", json={"start_time": start_time})
         assert response.status_code == 422, start_time
+
+
+@pytest.mark.parametrize(
+    "start_time",
+    [
+        1796893200,
+        "1796893200",
+        "9999-12-31T23:00:00Z",
+        "9999-12-31T23:00:00-01:00",
+    ],
+)
+def test_invalid_slot_start_time_is_rejected_before_insert(client, db, room_id, start_time):
+    response = client.post(f"/rooms/{room_id}/slots", json={"start_time": start_time})
+
+    assert response.status_code == 422
+    assert db.scalar(select(Slot.id).where(Slot.room_id == room_id)) is None
 
 
 def test_duplicate_slot_returns_409(client, room_id):
