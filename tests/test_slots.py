@@ -1,5 +1,9 @@
 from datetime import UTC, datetime
 
+import pytest
+from sqlalchemy import select
+
+from app.slots.models import Slot
 from app.slots.service import get_slot
 
 
@@ -51,6 +55,22 @@ def test_create_slot_with_invalid_time_returns_422(client, room_id):
         assert response.status_code == 422, start_time
 
 
+@pytest.mark.parametrize(
+    "start_time",
+    [
+        1796893200,
+        "1796893200",
+        "9999-12-31T23:00:00Z",
+        "9999-12-31T23:00:00-01:00",
+    ],
+)
+def test_invalid_slot_start_time_is_rejected_before_insert(client, db, room_id, start_time):
+    response = client.post(f"/rooms/{room_id}/slots", json={"start_time": start_time})
+
+    assert response.status_code == 422
+    assert db.scalar(select(Slot.id).where(Slot.room_id == room_id)) is None
+
+
 def test_duplicate_slot_returns_409(client, room_id):
     body = {"start_time": "2026-12-10T09:00:00Z"}
     assert client.post(f"/rooms/{room_id}/slots", json=body).status_code == 201
@@ -70,6 +90,32 @@ def test_same_moment_in_another_timezone_is_duplicate(client, room_id):
     )
 
     assert response.status_code == 409
+
+
+def test_non_whole_hour_in_utc_returns_422(client, room_id):
+    # 09:00+04:00 = 05:00 UTC, 09:00+03:30 = 05:30 UTC: ikinci slot birincisi ilə üst-üstə düşərdi.
+    first = client.post(f"/rooms/{room_id}/slots", json={"start_time": "2026-12-10T09:00:00+04:00"})
+    assert first.status_code == 201
+
+    response = client.post(
+        f"/rooms/{room_id}/slots", json={"start_time": "2026-12-10T09:00:00+03:30"}
+    )
+
+    assert response.status_code == 422
+    assert len(client.get(f"/rooms/{room_id}/slots").json()) == 1
+
+
+def test_times_are_returned_in_utc(client, room_id):
+    response = client.post(
+        f"/rooms/{room_id}/slots", json={"start_time": "2026-12-10T09:00:00+04:00"}
+    )
+
+    assert response.status_code == 201
+    assert response.json()["start_time"] == "2026-12-10T05:00:00Z"
+    assert response.json()["end_time"] == "2026-12-10T06:00:00Z"
+    listed = client.get(f"/rooms/{room_id}/slots").json()[0]
+    assert listed["start_time"] == "2026-12-10T05:00:00Z"
+    assert listed["end_time"] == "2026-12-10T06:00:00Z"
 
 
 def test_same_start_time_in_different_rooms_is_allowed(client, room_id):
