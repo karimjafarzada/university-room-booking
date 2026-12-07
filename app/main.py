@@ -1,4 +1,5 @@
 from fastapi import FastAPI
+from app.request_logging import log_request
 
 from app.reservations.router import router as reservations_router
 from app.rooms.router import router as rooms_router
@@ -10,6 +11,7 @@ app = FastAPI(
     version="0.1.0",
 )
 
+app.middleware("http")(log_request)
 app.include_router(rooms_router)
 app.include_router(slots_router)
 app.include_router(reservations_router)
