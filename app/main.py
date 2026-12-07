@@ -13,3 +13,7 @@ app = FastAPI(
 app.include_router(rooms_router)
 app.include_router(slots_router)
 app.include_router(reservations_router)
+
+@app.get("/health")
+def health() -> dict[str, str]:
+    return {"status": "ok"}
