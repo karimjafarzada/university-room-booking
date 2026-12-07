@@ -1,0 +1,34 @@
+services:
+  app:
+    command:
+      - sh
+      - -c
+      - >-
+        alembic upgrade head &&
+        exec python -m uvicorn app.main:app --host 0.0.0.0 --port 8000
+    build: .
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      DATABASE_URL: "postgresql+psycopg://booking:booking@db:5432/booking"
+    ports:
+      - "127.0.0.1:8000:8000"
+
+  db:
+    image: postgres:17
+    environment:
+      POSTGRES_DB: booking
+      POSTGRES_USER: booking
+      POSTGRES_PASSWORD: booking
+    volumes:
+      - booking_data:/var/lib/postgresql/data
+
+    healthcheck:
+      test: ["CMD", "pg_isready", "-h", "127.0.0.1", "-U", "booking", "-d", "booking"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+volumes:
+  booking_data:
