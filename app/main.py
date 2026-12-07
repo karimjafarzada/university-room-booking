@@ -1,6 +1,6 @@
 from fastapi import FastAPI
-from app.request_logging import log_request
 
+from app.request_logging import log_request
 from app.reservations.router import router as reservations_router
 from app.rooms.router import router as rooms_router
 from app.slots.router import router as slots_router
