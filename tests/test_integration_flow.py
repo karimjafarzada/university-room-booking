@@ -1,7 +1,8 @@
 from concurrent.futures import ThreadPoolExecutor
 
-from app.reservations.models import Reservation
 from sqlalchemy import select
+
+from app.reservations.models import Reservation
 
 
 def _create_room_and_slot(
