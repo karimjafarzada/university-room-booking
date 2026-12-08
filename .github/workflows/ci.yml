@@ -61,7 +61,7 @@ jobs:
         if: ${{ !cancelled() && hashFiles('.coverage') != '' }}
         run: |
           python -m coverage report --show-missing
-          python -m coverage markdown >> "$GITHUB_STEP_SUMMARY"
+          python -m coverage report --format=markdown >> "$GITHUB_STEP_SUMMARY"
 
   semgrep:
     name: Semgrep
