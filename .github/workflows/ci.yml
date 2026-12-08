@@ -98,3 +98,15 @@ jobs:
           severity: HIGH,CRITICAL
           ignore-unfixed: 'true'
           exit-code: '1'
+
+      - name: Start Compose from a clean environment
+        run: |
+          docker compose up -d --build --wait --wait-timeout 60
+          curl --fail --silent --show-error --retry 15 --retry-all-errors --retry-delay 1 \
+            --max-time 5 http://127.0.0.1:8000/openapi.json > /dev/null
+      - name: Show Compose logs on failure
+        if: ${{ failure() }}
+        run: docker compose logs
+      - name: Stop Compose
+        if: ${{ always() }}
+        run: docker compose down --volumes
