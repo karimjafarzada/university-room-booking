@@ -1,0 +1,672 @@
+<!doctype html>
+<html lang="az">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Otaq rezervasiyası</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #F3F4F8; --card: #FFFFFF; --line: #E4E6EC; --ink: #14161B; --muted: #5A6070;
+    --blue: #2457E6; --blue-soft: #EDF2FF; --blue-line: #C3D3FB;
+    --ok: #127A3E; --ok-soft: #E6F6EC; --warn: #8A5300; --warn-soft: #FFF3DC;
+    --err: #A11D1D; --err-soft: #FDECEC; --violet: #5B35B5; --violet-soft: #F1ECFC;
+    --radius: 14px; --shadow: 0 1px 2px rgba(20,22,27,.05), 0 4px 16px rgba(20,22,27,.04);
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--ink); font-family: Inter, system-ui, -apple-system, "Segoe UI", sans-serif; font-size: 14px; }
+  h1, h2, h3 { font-family: "Space Grotesk", system-ui, sans-serif; margin: 0; }
+  button, input, select { font-family: inherit; font-size: 14px; }
+  button { cursor: pointer; }
+  button:disabled { opacity: .55; cursor: default; }
+  code { font-family: ui-monospace, Menlo, Consolas, monospace; font-size: 12.5px; }
+
+  header { position: sticky; top: 0; z-index: 5; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; padding: 14px 28px; background: rgba(255,255,255,.92); backdrop-filter: blur(8px); border-bottom: 1px solid var(--line); }
+  .brand { display: flex; align-items: center; gap: 12px; }
+  .logo { width: 38px; height: 38px; border-radius: 10px; background: var(--blue); display: grid; place-items: center; }
+  .brand-title { font-family: "Space Grotesk", sans-serif; font-weight: 700; font-size: 19px; }
+  .muted { color: var(--muted); font-size: 13px; }
+  .header-right { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+  .pill { display: inline-flex; align-items: center; gap: 8px; padding: 6px 12px; border-radius: 999px; font-size: 13px; font-weight: 500; }
+  .pill .dot { width: 8px; height: 8px; border-radius: 50%; background: currentColor; }
+  .pill.ok { background: var(--ok-soft); color: var(--ok); }
+  .pill.bad { background: var(--err-soft); color: var(--err); }
+  .pill.plain { background: #F0F1F5; color: var(--muted); }
+
+  .layout { display: flex; flex-wrap: wrap; gap: 20px; padding: 22px 28px 40px; max-width: 1560px; margin: 0 auto; align-items: flex-start; }
+  .col-left { flex: 1 1 250px; max-width: 300px; display: flex; flex-direction: column; gap: 16px; }
+  .col-main { flex: 999 1 520px; min-width: 0; display: flex; flex-direction: column; gap: 16px; }
+  .col-right { flex: 1 1 320px; max-width: 400px; display: flex; flex-direction: column; gap: 16px; }
+  @media (max-width: 900px) { .col-left, .col-right { max-width: none; } }
+
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); box-shadow: var(--shadow); padding: 18px; }
+  .card-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 14px; }
+  .card h2 { font-size: 16px; }
+  .us { display: inline-block; padding: 2px 7px; border-radius: 6px; background: #F0F1F5; color: var(--muted); font-size: 11px; font-weight: 600; letter-spacing: .02em; }
+  .stack { display: flex; flex-direction: column; gap: 8px; }
+  label { font-size: 12.5px; font-weight: 500; color: var(--muted); }
+  input, select { height: 42px; padding: 0 12px; border: 1px solid #CDD1DA; border-radius: 10px; background: #fff; color: var(--ink); width: 100%; }
+  input:focus, select:focus, button:focus-visible { outline: 2px solid var(--blue); outline-offset: 1px; }
+  .btn { height: 44px; padding: 0 16px; border-radius: 10px; font-weight: 600; border: 1px solid transparent; }
+  .btn-dark { background: var(--ink); color: #fff; }
+  .btn-blue { background: var(--blue); color: #fff; }
+  .btn-ghost { background: #fff; color: var(--ink); border-color: #CDD1DA; }
+  .btn-cancel { background: #fff; color: #B4410C; border-color: #E9A27F; }
+  .btn-sm { height: 36px; padding: 0 12px; font-size: 13px; border-radius: 8px; }
+  .field-gap { margin-top: 6px; }
+
+  .room { display: flex; align-items: center; gap: 10px; width: 100%; min-height: 48px; padding: 8px 10px; border-radius: 10px; border: 1px solid transparent; background: transparent; text-align: left; color: var(--ink); }
+  .room:hover { background: #F6F7FA; }
+  .room.active { background: var(--blue-soft); border-color: var(--blue-line); }
+  .room-icon { flex: 0 0 32px; height: 32px; border-radius: 8px; display: grid; place-items: center; background: #F0F1F5; color: var(--muted); }
+  .room.active .room-icon { background: var(--blue); color: #fff; }
+  .room b { display: block; font-size: 14px; }
+
+  .tabs { display: inline-flex; align-self: flex-start; gap: 4px; padding: 4px; background: #E9EBF1; border-radius: 12px; }
+  .tab { height: 36px; padding: 0 14px; border-radius: 9px; border: 0; background: transparent; color: var(--muted); font-weight: 600; }
+  .tab.active { background: #fff; color: var(--ink); box-shadow: 0 1px 2px rgba(20,22,27,.08); }
+
+  .room-head { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 10px; margin-bottom: 16px; }
+  .room-head h1 { font-size: 26px; }
+  .legend { display: flex; gap: 14px; font-size: 13px; color: var(--muted); }
+  .legend span { display: inline-flex; align-items: center; gap: 6px; }
+  .sq { width: 10px; height: 10px; border-radius: 3px; display: inline-block; }
+  .date-title { font-size: 12.5px; font-weight: 600; color: var(--muted); text-transform: uppercase; letter-spacing: .04em; margin: 18px 0 10px; }
+  .date-title:first-child { margin-top: 0; }
+  .slots { display: grid; grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); gap: 12px; }
+  .slot { display: flex; flex-direction: column; gap: 8px; padding: 14px; border-radius: 12px; background: #fff; border: 1px solid var(--blue-line); transition: transform .12s ease, box-shadow .12s ease; }
+  .slot:not(.busy):hover { transform: translateY(-1px); box-shadow: var(--shadow); }
+  .slot.busy { background: #F6F7FA; border-color: var(--line); }
+  .slot .time { font-family: "Space Grotesk", sans-serif; font-size: 20px; font-weight: 600; }
+  .badge { align-self: flex-start; padding: 3px 10px; border-radius: 999px; font-size: 12px; font-weight: 600; background: var(--blue-soft); color: var(--blue); }
+  .slot.busy .badge { background: #E4E6EC; color: #3E4350; }
+  .busy-note { height: 44px; display: flex; align-items: center; font-size: 13px; color: var(--muted); }
+
+  .empty { display: flex; flex-direction: column; align-items: center; gap: 8px; padding: 24px 12px; text-align: center; color: var(--muted); }
+  .empty svg { color: #A3A9B6; }
+
+  .scen-intro { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 8px; }
+  .scen-group { font-size: 12.5px; font-weight: 600; color: var(--muted); text-transform: uppercase; letter-spacing: .04em; margin: 18px 0 8px; }
+  .scen { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 10px; align-items: center; padding: 12px 14px; border: 1px solid var(--line); border-radius: 12px; margin-bottom: 8px; background: #fff; }
+  .scen.pass { border-color: #A8DDBC; background: #FAFDFB; }
+  .scen.fail { border-color: #F0B2B2; background: #FFFBFB; }
+  .scen.info { border-color: #F2D394; }
+  .scen-title { font-weight: 600; }
+  .scen-meta { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-top: 6px; font-size: 12.5px; color: var(--muted); }
+  .scen-result { grid-column: 1 / -1; font-size: 13px; padding-top: 8px; border-top: 1px dashed var(--line); display: none; word-break: break-word; }
+  .scen.pass .scen-result, .scen.fail .scen-result, .scen.info .scen-result { display: block; }
+  .scen.pass .scen-result { color: var(--ok); }
+  .scen.fail .scen-result { color: var(--err); }
+  .scen.info .scen-result { color: var(--warn); }
+
+  .code { display: inline-flex; align-items: center; padding: 2px 8px; border-radius: 6px; font-family: ui-monospace, Menlo, Consolas, monospace; font-size: 12px; font-weight: 600; }
+  .c2 { background: var(--ok-soft); color: var(--ok); }
+  .c404 { background: var(--warn-soft); color: var(--warn); }
+  .c409 { background: #FFE9DE; color: #9A3412; }
+  .c422 { background: var(--violet-soft); color: var(--violet); }
+  .c5, .cnet { background: var(--err-soft); color: var(--err); }
+
+  .res { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; padding: 12px 14px; border: 1px solid var(--line); border-radius: 12px; margin-top: 12px; }
+  .status-active { color: var(--ok); font-weight: 600; }
+  .status-cancelled { color: var(--muted); font-weight: 600; }
+  .inline-form { display: flex; gap: 8px; align-items: flex-end; }
+  .inline-form .stack { flex: 1; }
+
+  .journal { display: flex; flex-direction: column; gap: 8px; max-height: 620px; overflow-y: auto; padding-right: 2px; }
+  .entry { padding: 10px 12px; border: 1px solid var(--line); border-radius: 10px; background: #fff; animation: slide-in .2s ease; }
+  .entry:first-child { border-color: #C9CEDA; box-shadow: var(--shadow); }
+  .entry-top { display: flex; align-items: center; gap: 8px; }
+  .entry-top code { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .entry-time { font-size: 12px; color: var(--muted); }
+  .entry-detail { margin-top: 6px; font-size: 12.5px; color: #3E4350; word-break: break-word; white-space: pre-line; }
+  @keyframes slide-in { from { opacity: 0; transform: translateY(-4px); } to { opacity: 1; transform: none; } }
+  @media (prefers-reduced-motion: reduce) { .entry { animation: none; } .slot { transition: none; } }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="brand">
+    <div class="logo">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="17" rx="2"></rect><path d="M8 2v4M16 2v4M3 10h18"></path></svg>
+    </div>
+    <div>
+      <div class="brand-title">Otaq rezervasiyası</div>
+      <div class="muted">Universitet otaq və laboratoriyaları</div>
+    </div>
+  </div>
+  <div class="header-right">
+    <span class="pill plain"><code id="api-base"></code></span>
+    <span id="health" class="pill bad"><span class="dot"></span><span id="health-text">API yoxlanılır…</span></span>
+  </div>
+</header>
+
+<div class="layout">
+
+  <!-- SOL: otaqlar, yeni otaq, yeni slot -->
+  <div class="col-left">
+    <section class="card">
+      <div class="card-head"><h2>Otaqlar</h2><span class="us">US-2</span></div>
+      <div id="rooms" class="stack" style="gap:4px"></div>
+    </section>
+
+    <section class="card">
+      <div class="card-head"><h2>Yeni otaq</h2><span class="us">US-1</span></div>
+      <form id="room-form" class="stack">
+        <label for="room-name">Ad</label>
+        <input id="room-name" type="text" placeholder="Məs. C-301">
+        <label for="room-type" class="field-gap">Növ</label>
+        <select id="room-type">
+          <option value="classroom">Otaq (classroom)</option>
+          <option value="lab">Laboratoriya (lab)</option>
+        </select>
+        <button type="submit" class="btn btn-dark field-gap">Otaq əlavə et</button>
+      </form>
+    </section>
+
+    <section class="card">
+      <div class="card-head"><h2>Yeni slot</h2><span class="us">US-3</span></div>
+      <form id="slot-form" class="stack">
+        <label for="slot-start">Başlanğıc vaxtı (tam saat, 1 saatlıq)</label>
+        <input id="slot-start" type="datetime-local" step="3600">
+        <div class="muted" id="slot-room-hint">Əvvəl otaq seçin.</div>
+        <button type="submit" class="btn btn-dark">Slot əlavə et</button>
+      </form>
+    </section>
+  </div>
+
+  <!-- ORTA: slotlar və xəta ssenariləri -->
+  <div class="col-main">
+    <div class="tabs" role="tablist">
+      <button type="button" class="tab active" id="tab-slots" role="tab" aria-selected="true">Slotlar</button>
+      <button type="button" class="tab" id="tab-scen" role="tab" aria-selected="false">Xəta ssenariləri</button>
+    </div>
+
+    <section class="card" id="panel-slots">
+      <div class="room-head">
+        <div>
+          <h1 id="room-title">Otaq seçilməyib</h1>
+          <div class="muted">Vaxtlar brauzerinizin saat qurşağında göstərilir. API UTC qaytarır.</div>
+        </div>
+        <div class="legend">
+          <span><i class="sq" style="background:var(--blue)"></i>Boş</span>
+          <span><i class="sq" style="background:#9AA0AC"></i>Dolu</span>
+          <span class="us">US-4 · US-5</span>
+        </div>
+      </div>
+      <div id="slots"></div>
+    </section>
+
+    <section class="card" id="panel-scen" hidden>
+      <div class="scen-intro">
+        <div>
+          <h2>Xəta ssenariləri</h2>
+          <div class="muted" style="margin-top:4px">Hər ssenari real API-yə sorğu göndərir və cavab kodunu docs/user_stories.md-dəki qəbul meyarı ilə tutuşdurur.</div>
+        </div>
+        <button type="button" class="btn btn-blue" id="run-all">Hamısını işə sal</button>
+      </div>
+      <div id="scenarios"></div>
+    </section>
+  </div>
+
+  <!-- SAĞ: rezervi yoxla, API jurnalı -->
+  <div class="col-right">
+    <section class="card">
+      <div class="card-head"><h2>Rezervi yoxla</h2><span class="us">US-7 · US-8</span></div>
+      <form id="res-form" class="inline-form">
+        <div class="stack">
+          <label for="res-id">Rezerv nömrəsi</label>
+          <input id="res-id" type="number" min="1" placeholder="Məs. 1">
+        </div>
+        <button type="submit" class="btn btn-dark">Yoxla</button>
+      </form>
+      <div id="res-result"></div>
+    </section>
+
+    <section class="card">
+      <div class="card-head">
+        <h2>API jurnalı</h2>
+        <button type="button" class="btn btn-ghost btn-sm" id="clear-journal">Təmizlə</button>
+      </div>
+      <div id="journal" class="journal"></div>
+    </section>
+  </div>
+</div>
+
+<script>
+// Səhifəni FastAPI özü /ui/ ünvanından paylayır, ona görə API eyni ünvandadır.
+// Boş sətir: sorğular nisbi yolla gedir (/rooms, /reservations...) və CORS lazım olmur.
+const API = "";
+
+const state = { rooms: [], roomId: null, slots: [] };
+const TYPE_LABELS = { classroom: "Otaq", lab: "Laboratoriya" };
+const STATUS_TEXT = { 200: "OK", 201: "Created", 204: "No Content", 404: "Not Found", 409: "Conflict", 422: "Unprocessable Entity", 500: "Internal Server Error" };
+const MONTHS = ["yanvar", "fevral", "mart", "aprel", "may", "iyun", "iyul", "avqust", "sentyabr", "oktyabr", "noyabr", "dekabr"];
+const UNKNOWN_ID = 999999; // bazada olmayan id: 404 ssenariləri üçün
+
+document.getElementById("api-base").textContent = window.location.host;
+
+// ---------- Köməkçilər ----------
+
+// Elementləri textContent ilə qururuq: istifadəçinin yazdığı mətn HTML kimi işlənmir (XSS olmur).
+function el(tag, className, text) {
+  const node = document.createElement(tag);
+  if (className) node.className = className;
+  if (text !== undefined) node.textContent = text;
+  return node;
+}
+
+function icon(path, size) {
+  const ns = "http://www.w3.org/2000/svg";
+  const svg = document.createElementNS(ns, "svg");
+  const attrs = { width: size, height: size, viewBox: "0 0 24 24", fill: "none", stroke: "currentColor",
+    "stroke-width": "2", "stroke-linecap": "round", "stroke-linejoin": "round", "aria-hidden": "true" };
+  for (const k in attrs) svg.setAttribute(k, attrs[k]);
+  const p = document.createElementNS(ns, "path");
+  p.setAttribute("d", path);
+  svg.append(p);
+  return svg;
+}
+const ICON_ROOM = "M3 21h18M5 21V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v16M9 21v-4h6v4";
+const ICON_LAB = "M9 3h6M10 3v6L4 19a2 2 0 0 0 2 3h12a2 2 0 0 0 2-3l-6-10V3";
+const ICON_EMPTY = "M3 4h18v17H3zM3 10h18M8 2v4M16 2v4";
+
+function codeClass(status) {
+  if (status === 0) return "cnet";
+  if (status < 300) return "c2";
+  if (status === 404) return "c404";
+  if (status === 409) return "c409";
+  if (status === 422) return "c422";
+  return "c5";
+}
+function codeChip(status) {
+  return el("span", "code " + codeClass(status), status === 0 ? "şəbəkə" : String(status));
+}
+
+// API-nin xəta mesajı. 422-də "detail" siyahıdır: hər səhv sahəni ayrıca göstəririk.
+function errorText(data) {
+  if (!data || data.detail === undefined) return "";
+  if (Array.isArray(data.detail)) {
+    return data.detail.map((d) => {
+      const field = Array.isArray(d.loc) ? d.loc.filter((x) => x !== "body").join(".") : "";
+      return (field ? field + ": " : "") + d.msg;
+    }).join(" · ");
+  }
+  return String(data.detail);
+}
+
+function formatTime(iso) {
+  const d = new Date(iso);
+  const pad = (n) => String(n).padStart(2, "0");
+  return {
+    date: `${d.getDate()} ${MONTHS[d.getMonth()]} ${d.getFullYear()}`,
+    time: `${pad(d.getHours())}:${pad(d.getMinutes())}`,
+  };
+}
+
+// ---------- API çağırışı və jurnal ----------
+
+// Bütün sorğular buradan keçir və hər biri jurnala bir-bir yazılır.
+async function api(method, path, body) {
+  const options = { method, headers: {} };
+  if (body !== undefined) {
+    options.headers["Content-Type"] = "application/json";
+    options.body = JSON.stringify(body);
+  }
+  let result;
+  try {
+    const res = await fetch(API + path, options);
+    const data = res.status === 204 ? null : await res.json().catch(() => null);
+    result = { status: res.status, ok: res.ok, data };
+  } catch (err) {
+    result = { status: 0, ok: false, data: { detail: "API-yə qoşulmaq olmadı. docker compose işləyir?" } };
+  }
+  logEntry(method, path, body, result);
+  return result;
+}
+
+function logEntry(method, path, body, result) {
+  const box = document.getElementById("journal");
+  const placeholder = box.querySelector(".empty");
+  if (placeholder) placeholder.remove();
+  const entry = el("div", "entry");
+  const top = el("div", "entry-top");
+  const time = new Date().toLocaleTimeString("az-AZ", { hour12: false });
+  top.append(codeChip(result.status), el("code", "", method + " " + path), el("span", "entry-time", time));
+  entry.append(top);
+  const lines = [];
+  if (body !== undefined) lines.push("Göndərildi: " + JSON.stringify(body));
+  const statusLine = result.status ? (STATUS_TEXT[result.status] || "") : "";
+  const detail = errorText(result.data);
+  if (statusLine || detail) lines.push([statusLine, detail].filter(Boolean).join(" — "));
+  if (lines.length) entry.append(el("div", "entry-detail", lines.join("\n")));
+  box.prepend(entry);
+  while (box.children.length > 60) box.lastChild.remove();
+}
+
+function emptyJournal() {
+  const box = document.getElementById("journal");
+  box.replaceChildren(el("div", "empty", "Hələ sorğu yoxdur. Hər sorğu və cavab burada bir-bir görünəcək."));
+}
+document.getElementById("clear-journal").addEventListener("click", emptyJournal);
+
+// ---------- /health ----------
+
+async function checkHealth() {
+  const r = await api("GET", "/health");
+  document.getElementById("health").className = "pill " + (r.ok ? "ok" : "bad");
+  document.getElementById("health-text").textContent = r.ok ? "API: /health ok" : (r.status ? "API: " + r.status : "API əlçatan deyil");
+}
+
+// ---------- Otaqlar (US-1, US-2) ----------
+
+async function loadRooms() {
+  const r = await api("GET", "/rooms");
+  if (r.ok) { state.rooms = r.data; renderRooms(); }
+}
+
+function renderRooms() {
+  const box = document.getElementById("rooms");
+  box.replaceChildren();
+  if (state.rooms.length === 0) {
+    box.append(el("div", "empty", "Hələ otaq yoxdur. Aşağıdan əlavə edin."));
+    return;
+  }
+  for (const room of state.rooms) {
+    const btn = el("button", "room" + (room.id === state.roomId ? " active" : ""));
+    btn.type = "button";
+    const ic = el("span", "room-icon");
+    ic.append(icon(room.type === "lab" ? ICON_LAB : ICON_ROOM, 16));
+    const text = el("span");
+    text.append(el("b", "", room.name), el("span", "muted", (TYPE_LABELS[room.type] || room.type) + " · #" + room.id));
+    btn.append(ic, text);
+    btn.addEventListener("click", () => selectRoom(room.id));
+    box.append(btn);
+  }
+}
+
+async function selectRoom(roomId) {
+  state.roomId = roomId;
+  renderRooms();
+  const room = state.rooms.find((r) => r.id === roomId);
+  document.getElementById("room-title").textContent = room.name + " · " + (TYPE_LABELS[room.type] || room.type);
+  document.getElementById("slot-room-hint").textContent = "Slot bu otağa əlavə olunacaq: " + room.name;
+  await loadSlots();
+}
+
+document.getElementById("room-form").addEventListener("submit", async (e) => {
+  e.preventDefault();
+  // Formada heç nə bloklamırıq: yoxlamanı API edir, xəta jurnalda görünür.
+  const body = { name: document.getElementById("room-name").value, type: document.getElementById("room-type").value };
+  const r = await api("POST", "/rooms", body);
+  if (r.status === 201) {
+    document.getElementById("room-name").value = "";
+    await loadRooms();
+    await selectRoom(r.data.id);
+  }
+});
+
+// ---------- Slotlar (US-3, US-4) ----------
+
+async function loadSlots() {
+  if (state.roomId === null) return;
+  const r = await api("GET", `/rooms/${state.roomId}/slots`);
+  state.slots = r.ok ? r.data : [];
+  renderSlots();
+}
+
+function renderSlots() {
+  const box = document.getElementById("slots");
+  box.replaceChildren();
+  if (state.roomId === null || state.slots.length === 0) {
+    const empty = el("div", "empty");
+    empty.append(icon(ICON_EMPTY, 32), el("div", "", state.roomId === null ? "Soldan otaq seçin." : "Bu otaqda slot yoxdur. Soldan slot əlavə edin."));
+    box.append(empty);
+    return;
+  }
+  const sorted = [...state.slots].sort((a, b) => a.start_time.localeCompare(b.start_time));
+  let currentDate = null;
+  let grid = null;
+  for (const slot of sorted) {
+    const start = formatTime(slot.start_time);
+    const end = formatTime(slot.end_time);
+    if (start.date !== currentDate) {
+      currentDate = start.date;
+      box.append(el("div", "date-title", currentDate));
+      grid = el("div", "slots");
+      box.append(grid);
+    }
+    const card = el("div", "slot" + (slot.is_available ? "" : " busy"));
+    card.append(
+      el("div", "time", start.time + " – " + end.time),
+      el("div", "muted", "slot #" + slot.id),
+      el("div", "badge", slot.is_available ? "Boş" : "Dolu"),
+    );
+    if (slot.is_available) {
+      const btn = el("button", "btn btn-blue", "Rezerv et");
+      btn.type = "button";
+      btn.addEventListener("click", () => reserve(slot.id, btn));
+      card.append(btn);
+    } else {
+      card.append(el("div", "busy-note", "Aktiv rezervi var"));
+    }
+    grid.append(card);
+  }
+}
+
+document.getElementById("slot-form").addEventListener("submit", async (e) => {
+  e.preventDefault();
+  if (state.roomId === null) {
+    document.getElementById("slot-room-hint").textContent = "Əvvəl soldan otaq seçin.";
+    return;
+  }
+  const value = document.getElementById("slot-start").value;
+  // datetime-local saat qurşağısızdır; Date onu yerli vaxt kimi oxuyur, toISOString UTC-yə çevirir.
+  const body = { start_time: value ? new Date(value).toISOString() : "" };
+  const r = await api("POST", `/rooms/${state.roomId}/slots`, body);
+  if (r.status === 201) await loadSlots();
+});
+
+// ---------- Rezervlər (US-5, US-7, US-8) ----------
+
+async function reserve(slotId, btn) {
+  btn.disabled = true;
+  const r = await api("POST", "/reservations", { slot_id: slotId });
+  if (r.status === 201) {
+    document.getElementById("res-id").value = r.data.id;
+    renderReservation(r.data);
+  }
+  // 201-də də, 409-da da slotların son vəziyyətini serverdən alırıq.
+  await loadSlots();
+}
+
+document.getElementById("res-form").addEventListener("submit", async (e) => {
+  e.preventDefault();
+  const id = document.getElementById("res-id").value.trim();
+  if (!id) return;
+  const r = await api("GET", `/reservations/${id}`);
+  if (r.ok) renderReservation(r.data);
+  else document.getElementById("res-result").replaceChildren();
+});
+
+function renderReservation(res) {
+  const row = el("div", "res");
+  const info = el("div", "stack");
+  info.style.gap = "2px";
+  const status = el("span", "muted");
+  status.append("status: ", el("span", res.status === "active" ? "status-active" : "status-cancelled", res.status));
+  info.append(el("b", "", "Rezerv #" + res.id + " · slot #" + res.slot_id), status);
+  row.append(info);
+  if (res.status === "active") {
+    const btn = el("button", "btn btn-cancel btn-sm", "Ləğv et");
+    btn.type = "button";
+    btn.addEventListener("click", () => cancel(res.id));
+    row.append(btn);
+  }
+  document.getElementById("res-result").replaceChildren(row);
+}
+
+async function cancel(id) {
+  const r = await api("DELETE", `/reservations/${id}`);
+  if (r.status === 204) {
+    // Ləğv edilmiş rezerv silinmir: yenidən oxuyub "cancelled" statusunu göstəririk.
+    const again = await api("GET", `/reservations/${id}`);
+    if (again.ok) renderReservation(again.data);
+    await loadSlots();
+  }
+}
+
+// ---------- Tablar ----------
+
+function showTab(name) {
+  const slots = name === "slots";
+  document.getElementById("panel-slots").hidden = !slots;
+  document.getElementById("panel-scen").hidden = slots;
+  document.getElementById("tab-slots").classList.toggle("active", slots);
+  document.getElementById("tab-scen").classList.toggle("active", !slots);
+  document.getElementById("tab-slots").setAttribute("aria-selected", String(slots));
+  document.getElementById("tab-scen").setAttribute("aria-selected", String(!slots));
+}
+document.getElementById("tab-slots").addEventListener("click", () => showTab("slots"));
+document.getElementById("tab-scen").addEventListener("click", () => showTab("scen"));
+
+// ---------- Xəta ssenariləri (docs/user_stories.md qəbul meyarları) ----------
+
+// Seçilmiş otaqda boş slot tapır; yoxdursa, istifadə olunmamış tam saata yeni slot yaradır.
+async function ensureFreeSlot() {
+  await loadSlots();
+  const free = state.slots.find((s) => s.is_available);
+  if (free) return free.id;
+  const used = new Set(state.slots.map((s) => new Date(s.start_time).getTime()));
+  let t = Date.UTC(2031, 0, 1, 8);
+  while (used.has(t)) t += 3600 * 1000;
+  const r = await api("POST", `/rooms/${state.roomId}/slots`, { start_time: new Date(t).toISOString() });
+  return r.status === 201 ? r.data.id : null;
+}
+
+const NO_SLOT = { status: "—", data: { detail: "Boş slot yaratmaq olmadı" } };
+
+const SCENARIOS = [
+  { group: "Otaqlar", us: "US-1", title: "Boş adla otaq yaratmaq", expect: "422",
+    run: () => api("POST", "/rooms", { name: "   ", type: "classroom" }) },
+  { group: "Otaqlar", us: "US-1", title: "Yanlış otaq növü", expect: "422",
+    run: () => api("POST", "/rooms", { name: "Test otağı", type: "idman zalı" }) },
+  { group: "Otaqlar", us: "US-1", title: "100 simvoldan uzun ad", expect: "422",
+    run: () => api("POST", "/rooms", { name: "A".repeat(101), type: "classroom" }) },
+
+  { group: "Slotlar", us: "US-3", title: "Mövcud olmayan otağa slot əlavə etmək", expect: "404",
+    run: () => api("POST", `/rooms/${UNKNOWN_ID}/slots`, { start_time: "2030-01-15T09:00:00+04:00" }) },
+  { group: "Slotlar", us: "US-3", title: "Eyni otağa eyni vaxtda ikinci slot", expect: "409", needsRoom: true,
+    run: async () => {
+      await loadSlots();
+      const start = state.slots.length ? state.slots[0].start_time : "2031-01-01T08:00:00Z";
+      if (!state.slots.length) await api("POST", `/rooms/${state.roomId}/slots`, { start_time: start });
+      return api("POST", `/rooms/${state.roomId}/slots`, { start_time: start });
+    } },
+  { group: "Slotlar", us: "US-3", title: "Yanlış vaxt formatı", expect: "422", needsRoom: true,
+    run: () => api("POST", `/rooms/${state.roomId}/slots`, { start_time: "sabah saat 9" }) },
+  { group: "Slotlar", us: "US-3", title: "Saat qurşağı olmayan vaxt", expect: "422", needsRoom: true,
+    run: () => api("POST", `/rooms/${state.roomId}/slots`, { start_time: "2030-01-15T09:00:00" }) },
+  { group: "Slotlar", us: "US-3", title: "Tam saatda başlamayan slot (09:30)", expect: "422", needsRoom: true,
+    run: () => api("POST", `/rooms/${state.roomId}/slots`, { start_time: "2030-01-15T09:30:00+04:00" }) },
+  { group: "Slotlar", us: "US-4", title: "Mövcud olmayan otağın slotlarına baxmaq", expect: "404",
+    run: () => api("GET", `/rooms/${UNKNOWN_ID}/slots`) },
+
+  { group: "Rezervlər", us: "US-5", title: "Mövcud olmayan slotu rezerv etmək", expect: "404",
+    run: () => api("POST", "/reservations", { slot_id: UNKNOWN_ID }) },
+  { group: "Rezervlər", us: "US-5", title: "Yanlış slot_id (0)", expect: "422",
+    run: () => api("POST", "/reservations", { slot_id: 0 }) },
+  { group: "Rezervlər", us: "US-5", title: "Dolu slotu rezerv etmək", expect: "409", needsRoom: true,
+    run: async () => {
+      await loadSlots();
+      const busy = state.slots.find((s) => !s.is_available);
+      const slotId = busy ? busy.id : await ensureFreeSlot();
+      if (slotId === null) return NO_SLOT;
+      if (!busy) await api("POST", "/reservations", { slot_id: slotId });
+      return api("POST", "/reservations", { slot_id: slotId });
+    } },
+  { group: "Rezervlər", us: "US-6", title: "Eyni slota eyni anda iki sorğu (çətin hissə)", expect: "201+409", needsRoom: true,
+    run: async () => {
+      const slotId = await ensureFreeSlot();
+      if (slotId === null) return NO_SLOT;
+      // İki sorğu birlikdə göndərilir, biri digərinin cavabını gözləmir.
+      const [a, b] = await Promise.all([
+        api("POST", "/reservations", { slot_id: slotId }),
+        api("POST", "/reservations", { slot_id: slotId }),
+      ]);
+      const codes = [a.status, b.status].sort();
+      return { status: codes.join("+"), data: { detail: "slot #" + slotId + ": biri " + codes[0] + ", digəri " + codes[1] } };
+    } },
+  { group: "Rezervlər", us: "US-7", title: "Mövcud olmayan rezervə baxmaq", expect: "404",
+    run: () => api("GET", `/reservations/${UNKNOWN_ID}`) },
+  { group: "Rezervlər", us: "US-8", title: "Mövcud olmayan rezervi ləğv etmək", expect: "404",
+    run: () => api("DELETE", `/reservations/${UNKNOWN_ID}`) },
+];
+
+function renderScenarios() {
+  const box = document.getElementById("scenarios");
+  box.replaceChildren();
+  let group = null;
+  SCENARIOS.forEach((s, i) => {
+    if (s.group !== group) { group = s.group; box.append(el("div", "scen-group", group)); }
+    const row = el("div", "scen");
+    row.id = "scen-" + i;
+    const left = el("div");
+    left.append(el("div", "scen-title", s.title));
+    const meta = el("div", "scen-meta");
+    meta.append(el("span", "us", s.us), "Gözlənilən:");
+    s.expect.split("+").forEach((c, j) => { if (j) meta.append("+"); meta.append(codeChip(Number(c))); });
+    if (s.needsRoom) meta.append(el("span", "", "· seçilmiş otaqda"));
+    left.append(meta);
+    const btn = el("button", "btn btn-ghost btn-sm", "İşə sal");
+    btn.type = "button";
+    btn.addEventListener("click", () => runScenario(i));
+    row.append(left, btn, el("div", "scen-result"));
+    box.append(row);
+  });
+}
+
+async function runScenario(i) {
+  const s = SCENARIOS[i];
+  const row = document.getElementById("scen-" + i);
+  const out = row.querySelector(".scen-result");
+  const btn = row.querySelector("button");
+  if (s.needsRoom && state.roomId === null) {
+    row.className = "scen info";
+    out.textContent = "Bu ssenari üçün əvvəl soldan otaq seçin.";
+    return false;
+  }
+  btn.disabled = true;
+  const r = await s.run();
+  btn.disabled = false;
+  const pass = String(r.status) === s.expect;
+  row.className = "scen " + (pass ? "pass" : "fail");
+  const detail = errorText(r.data);
+  out.textContent = (pass ? "✓ Qəbul meyarına uyğundur: " : "✗ Gözlənilməyən cavab: ") + r.status + (detail ? " — " + detail : "");
+  return pass;
+}
+
+document.getElementById("run-all").addEventListener("click", async (e) => {
+  const btn = e.currentTarget;
+  btn.disabled = true;
+  let passed = 0;
+  for (let i = 0; i < SCENARIOS.length; i++) {
+    if (await runScenario(i)) passed++;
+  }
+  btn.textContent = `Hamısını işə sal (${passed}/${SCENARIOS.length} uyğun)`;
+  btn.disabled = false;
+  await loadRooms();
+  await loadSlots();
+});
+
+// ---------- Başlanğıc ----------
+
+emptyJournal();
+renderScenarios();
+renderSlots();
+checkHealth();
+loadRooms();
+</script>
+</body>
+</html>
