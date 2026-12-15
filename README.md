@@ -19,6 +19,17 @@ Tətbiq başlamazdan əvvəl PostgreSQL hazır vəziyyətə gəlir və Alembic m
 
 Mühiti dayandırmaq üçün `docker compose down` işlədin. PostgreSQL məlumatları Docker volume-da saxlanılır.
 
+## Veb interfeys
+
+Tətbiq qalxandan sonra brauzerdə açın: <http://localhost:8000/ui/>
+
+Səhifəni FastAPI özü `ui/` qovluğundan paylayır, ona görə səhifə ilə API eyni ünvandadır və CORS lazım deyil. İnterfeys bütün endpoint-ləri istifadə edir: otaqlar (US-1, US-2), slotlar (US-3, US-4), rezerv, baxış və ləğv (US-5, US-7, US-8).
+
+- **API jurnalı** hər sorğunu, göndərilən JSON-u və cavab kodunu bir-bir göstərir.
+- **Xəta ssenariləri** tabı `docs/user_stories.md`-dəki qəbul meyarlarını real API-yə qarşı işlədir. US-6 ssenarisi eyni slota iki sorğunu eyni anda göndərir: biri `201`, digəri `409` almalıdır.
+
+Qeyd: bəzi ssenarilər seçilmiş otaqda slot və rezerv yaradır. Təmiz bazaya qayıtmaq üçün `docker compose down -v` işlədin.
+
 ## Testlərin işə salınması
 
 Python 3.12 və ayrıca PostgreSQL 17 test bazası lazımdır. Repo qovluğunda test bazasını başladın:

@@ -103,7 +103,9 @@ jobs:
         run: |
           docker compose up -d --build --wait --wait-timeout 60
           curl --fail --silent --show-error --retry 15 --retry-all-errors --retry-delay 1 \
-            --max-time 5 http://127.0.0.1:8000/openapi.json > /dev/null
+            --max-time 5 http://127.0.0.1:8000/health > /dev/null
+          # Veb interfeys də konteynerdən paylanmalıdır (Dockerfile-da COPY ui/).
+          curl --fail --silent --show-error --max-time 5 http://127.0.0.1:8000/ui/ > /dev/null
       - name: Show Compose logs on failure
         if: ${{ failure() }}
         run: docker compose logs
