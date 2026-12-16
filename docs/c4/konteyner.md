@@ -20,7 +20,7 @@ C4Container
 
     Container_Boundary(booking, "Rezervasiya sistemi") {
 
-        Container(api, "Rezervasiya API-si", "Python, FastAPI", "Otaq, slot və rezervasiya əməliyyatlarını icra edir")
+        Container(api, "Rezervasiya API-si", "Python, FastAPI", "Otaq, slot və rezervasiya əməliyyatlarını icra edir, /ui/ veb interfeysini paylayır")
 
         ContainerDb(db, "Verilənlər bazası", "PostgreSQL", "Otaqları, slotları və rezervasiyaları saxlayır")
 

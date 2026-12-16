@@ -2,7 +2,7 @@
 
 
 
-- **Status** — Təklif olunur
+- **Status** — Qəbul edilib
 
 - **Tarix** — 2026-12-07
 

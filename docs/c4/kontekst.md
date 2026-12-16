@@ -32,10 +32,9 @@ C4Context
 |---|---|---|
 | **Tədris hissəsi əməkdaşı** | Şəxs | Otaq və laboratoriya əlavə edir (`POST /rooms`), onlara bir saatlıq slotlar yaradır (`POST /rooms/{room_id}/slots`). |
 | **Müəllim və ya tələbə** | Şəxs | Otağın slotlarını və onların boş və ya dolu olduğunu görür (`GET /rooms/{room_id}/slots`), slotu rezerv edir və ləğv edir. |
-| **Rezervasiya sistemi** | Proqram sistemi | Bizim qurduğumuz sistem. HTTP API təqdim edir. Eyni slota paralel iki rezerv sorğusundan biri `201`, digəri `409` alır. |
+| **Rezervasiya sistemi** | Proqram sistemi | Bizim qurduğumuz sistem. HTTP API və `/ui/` ünvanında sadə veb interfeys təqdim edir. Eyni slota paralel iki rezerv sorğusundan biri `201`, digəri `409` alır. |
 
 ## Əhatə dairəsinə daxil olmayanlar
 
 - **Xarici sistem yoxdur.** E-poçt bildirişi, universitetin istifadəçi bazası (SSO) və təqvim inteqrasiyası bu versiyaya daxil deyil.
-- **Veb interfeys yoxdur.** İstifadəçilər API ilə `/docs` (Swagger UI), `curl` və ya başqa HTTP müştərisi vasitəsilə işləyir.
 - **Autentifikasiya yoxdur.** Hər iki rol eyni API-dən istifadə edir. Rollar diaqramda sistemi kimin və nə üçün istifadə etdiyini göstərmək üçün ayrılıb.
