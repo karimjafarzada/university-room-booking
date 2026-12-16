@@ -1,6 +1,9 @@
-from fastapi import APIRouter, HTTPException, status
+from typing import Annotated
+
+from fastapi import APIRouter, HTTPException, Path, status
 
 from app.db import DbSession
+from app.reservations.schemas import MAX_ID
 from app.reservations.service import get_active_slot_ids
 from app.slots import service
 from app.slots.schemas import SlotCreate, SlotRead, SlotWithAvailability
@@ -8,6 +11,9 @@ from app.slots.schemas import SlotCreate, SlotRead, SlotWithAvailability
 router = APIRouter(tags=["Slots"])
 
 ROOM_NOT_FOUND = "Otaq tapılmadı"
+
+# PostgreSQL integer həddindən böyük id bazada xəta (500) yaradardı, ona görə 422 qaytarırıq.
+RoomId = Annotated[int, Path(ge=1, le=MAX_ID)]
 
 
 def _with_availability(slot: SlotRead, is_available: bool) -> SlotWithAvailability:
@@ -21,7 +27,7 @@ def _with_availability(slot: SlotRead, is_available: bool) -> SlotWithAvailabili
     response_model=SlotWithAvailability,
     status_code=status.HTTP_201_CREATED,
 )
-def create_slot(room_id: int, data: SlotCreate, db: DbSession) -> SlotWithAvailability:
+def create_slot(room_id: RoomId, data: SlotCreate, db: DbSession) -> SlotWithAvailability:
     try:
         slot = service.create_slot(db, room_id, data)
     except service.RoomNotFoundError:
@@ -35,7 +41,7 @@ def create_slot(room_id: int, data: SlotCreate, db: DbSession) -> SlotWithAvaila
 
 
 @router.get("/rooms/{room_id}/slots", response_model=list[SlotWithAvailability])
-def list_slots(room_id: int, db: DbSession) -> list[SlotWithAvailability]:
+def list_slots(room_id: RoomId, db: DbSession) -> list[SlotWithAvailability]:
     try:
         slots = service.list_slots(db, room_id)
     except service.RoomNotFoundError:
