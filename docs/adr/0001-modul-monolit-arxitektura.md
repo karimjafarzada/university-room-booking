@@ -92,4 +92,4 @@ flowchart LR
   - Bir modulda ağır sorğu bütün tətbiqi yavaşlada bilər.
   - Bizim yükümüz üçün bu problem deyil.
 - **`is_available` sahəsi üçün Slots Reservations-dan asılıdır.**
-  - Reservations hazır olana qədər `get_active_slot_ids()` müvəqqəti olaraq boş set qaytarır.
+  - Bu çağırış yalnız oxumaq üçündür. Reservations modulu hazır olandan sonra `get_active_slot_ids()` bir sorğu ilə bütün slotların aktiv rezervlərini qaytarır (2026-12-16 yeniləməsi).

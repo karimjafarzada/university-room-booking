@@ -49,6 +49,14 @@ def test_list_slots_for_unknown_room_returns_404(client):
     assert client.get("/rooms/999/slots").status_code == 404
 
 
+@pytest.mark.parametrize("bad_room_id", [0, -1, 2_147_483_648, 99_999_999_999])
+def test_out_of_range_room_id_returns_422(client, bad_room_id):
+    # PostgreSQL integer həddindən kənar id bazaya çatmamalıdır, yoxsa 500 olardı.
+    body = {"start_time": "2026-12-10T09:00:00Z"}
+    assert client.get(f"/rooms/{bad_room_id}/slots").status_code == 422
+    assert client.post(f"/rooms/{bad_room_id}/slots", json=body).status_code == 422
+
+
 def test_create_slot_with_invalid_time_returns_422(client, room_id):
     for start_time in ("not-a-date", "2026-12-10T09:30:00Z", "2026-12-10T09:00:00"):
         response = client.post(f"/rooms/{room_id}/slots", json={"start_time": start_time})
